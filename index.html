@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daily intake</title>
+<meta name="description" content="Log calories, protein, fiber and sodium and see your daily totals and history.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Intake">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday
+   IDEA the Nutrition Facts panel printed on every package, filled in with your own day
+   PICTURE today's totals as a big label: heavy rules, each nutrient a bar toward its goal
+   COLOUR pure white / black ink, tomato red for over-limit, leaf green for goal met
+   TYPE Libre Franklin 900 + Libre Franklin
+   LAYOUT laptop: label left, entry form + today's foods right; history below full width. phone: label, form, foods, history */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111110);--ink:light-dark(#0d0d0d,#f3f2ee);--soft:light-dark(#5c5c58,#a8a7a1);--line:light-dark(#d8d8d2,#34332f);--fill:light-dark(#f2f2ee,#1c1c1a);--red:light-dark(#d2361f,#ff6a4f);--green:light-dark(#1f8a43,#4fcf7a);--bar:light-dark(#0d0d0d,#f3f2ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",Helvetica,Arial,sans-serif;overflow-x:clip;margin:0;-webkit-text-size-adjust:100%}
+.band{padding-top:calc(clamp(20px,3vw,40px) + env(safe-area-inset-top,0px));padding-bottom:calc(clamp(20px,3vw,40px) + env(safe-area-inset-bottom,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:900;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px}
+.sub{color:var(--soft);margin:0 0 24px}
+.top{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.top{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.label{border:3px solid var(--ink);padding:10px 14px 14px;align-self:start}
+.label h2{font-weight:900;font-size:clamp(30px,4.4vw,42px);line-height:1;letter-spacing:-.02em;margin:0;padding-bottom:4px;border-bottom:1px solid var(--ink)}
+.dayline{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0;border-bottom:10px solid var(--ink);font-weight:600}
+.dayline input{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 6px;border-radius:4px}
+.cal{display:flex;justify-content:space-between;align-items:flex-end;padding:6px 0 8px;border-bottom:5px solid var(--ink)}
+.cal b{font-weight:900;font-size:clamp(28px,4vw,36px);line-height:1}
+.cal .big{font-weight:900;font-size:clamp(44px,7vw,64px);line-height:.9;letter-spacing:-.02em;white-space:nowrap}
+.cal small{display:block;font-size:13px;color:var(--soft);font-weight:600}
+.row{padding:8px 0;border-bottom:1px solid var(--ink)}
+.row:last-child{border-bottom:0}
+.rh{display:flex;justify-content:space-between;gap:10px;font-size:17px}
+.rh b{font-weight:900}
+.rh span{white-space:nowrap}
+.track{height:12px;background:var(--fill);margin-top:6px;position:relative}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--bar);transition:width .3s}
+.track.met i{background:var(--green)}.track.over i{background:var(--red)}
+.note{font-size:13px;color:var(--soft);margin-top:2px;white-space:nowrap}
+.note.over{color:var(--red);font-weight:600}.note.met{color:var(--green);font-weight:600}
+.panel{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.panel h3,.hist h3{font-weight:800;font-size:20px;margin:0 0 12px}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:1000px){.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+label{display:block;font-size:14px;font-weight:600}
+input[type=number],input[type=text]{display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);margin-top:4px}
+input:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.unit{color:var(--soft);font-weight:400}
+.btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:800;min-height:44px;padding:0 18px;border-radius:6px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+.ghostbtn{display:inline-flex;align-items:center;font-weight:800;font-size:16px;min-height:44px;padding:0 18px;border-radius:6px;border:2px solid var(--ink);color:var(--ink);cursor:pointer}
+button:hover{opacity:.85}button:active{transform:translateY(1px)}
+.list{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.list .nm{font-weight:600;overflow-wrap:anywhere}
+.list .vals{grid-column:1;font-size:14px;color:var(--soft)}
+.list .x{grid-row:1/3;grid-column:2;min-height:40px;padding:0 12px;background:transparent;color:var(--soft);border:1px solid var(--line);font-weight:600}
+.empty{color:var(--soft);padding:14px 0;margin:0}
+.hist{border-top:10px solid var(--ink);margin-top:36px;padding-top:20px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:40px;padding:0 14px;background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fig{position:relative;height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Libre Franklin",sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.scroll{overflow-x:auto;margin-top:20px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:800;border-bottom:3px solid var(--ink)}
+td{font-variant-numeric:tabular-nums}
+td.over{color:var(--red);font-weight:700}td.met{color:var(--green);font-weight:700}
+tr.pick{cursor:pointer}tr.pick:hover td{background:var(--fill)}
+details{margin-top:24px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.status{font-size:13px;color:var(--soft);margin-top:20px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="band"><div class="wrap">
+  <h1>Daily intake</h1>
+  <p class="sub">Type in what's on the label. Totals add up for the day and stay in your history.</p>
+
+  <div class="top">
+    <section class="label" aria-label="Day totals">
+      <h2>Nutrition Facts</h2>
+      <div class="dayline"><span id="dayName">Today</span><input type="date" id="day" aria-label="Day shown"></div>
+      <div class="cal"><div><small>Amount for the day</small><b>Calories</b></div><div class="big" id="calTot">0</div></div>
+      <div class="track" id="calTrack"><i></i></div><div class="note" id="calNote"></div>
+      <div id="rows"></div>
+    </section>
+
+    <div>
+      <form class="panel" id="addForm" autocomplete="off">
+        <h3>Add food</h3>
+        <label for="f-name">What was it <span class="unit">(optional)</span><input type="text" id="f-name" placeholder="e.g. Chicken wrap"></label>
+        <div class="grid4" style="margin-top:10px">
+          <label for="f-cal">Calories<input type="number" inputmode="decimal" min="0" step="any" id="f-cal"></label>
+          <label for="f-protein">Protein <span class="unit">g</span><input type="number" inputmode="decimal" min="0" step="any" id="f-protein"></label>
+          <label for="f-fiber">Fiber <span class="unit">g</span><input type="number" inputmode="decimal" min="0" step="any" id="f-fiber"></label>
+          <label for="f-sodium">Sodium <span class="unit">mg</span><input type="number" inputmode="decimal" min="0" step="any" id="f-sodium"></label>
+        </div>
+        <label for="f-servings" style="margin-top:10px;max-width:180px">Servings<input type="number" inputmode="decimal" min="0" step="any" id="f-servings" value="1"></label>
+        <div class="btns"><button type="submit">Add to day</button><button type="button" class="ghost" id="clearBtn">Clear</button></div>
+        <p class="empty" id="formMsg" hidden></p>
+      </form>
+      <ul class="list" id="items"></ul>
+    </div>
+  </div>
+
+  <section class="hist">
+    <h3 id="histTitle">Last 14 days</h3>
+    <div class="tabs" id="tabs"></div>
+    <div class="fig" id="chart"></div>
+    <div class="scroll"><table><thead><tr><th>Day</th><th>Cal</th><th>Protein</th><th>Fiber</th><th>Sodium</th></tr></thead><tbody id="tbody"></tbody></table></div>
+    <details>
+      <summary>Daily goals</summary>
+      <p class="sub" style="margin:4px 0 12px">Starting values are general guidelines (2,300 mg sodium is the US daily limit). Set your own.</p>
+      <form id="goalForm" class="grid4">
+        <label for="g-cal">Calories<input type="number" min="0" step="any" id="g-cal"></label>
+        <label for="g-protein">Protein <span class="unit">g</span><input type="number" min="0" step="any" id="g-protein"></label>
+        <label for="g-fiber">Fiber <span class="unit">g</span><input type="number" min="0" step="any" id="g-fiber"></label>
+        <label for="g-sodium">Sodium limit <span class="unit">mg</span><input type="number" min="0" step="any" id="g-sodium"></label>
+        <div class="btns" style="grid-column:1/-1;margin-top:0"><button type="submit">Save goals</button></div>
+      </form>
+    </details>
+    <details>
+      <summary>Backup</summary>
+      <p class="sub" style="margin:4px 0 12px">Your log is saved on this device only. Export a backup now and then, and import it to restore or move to a new phone. Importing replaces what's here.</p>
+      <div class="btns" style="margin-top:0">
+        <button type="button" id="exportBtn">Export backup</button>
+        <label class="ghostbtn" for="importFile">Import backup<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+      </div>
+      <p class="empty" id="backupMsg" hidden></p>
+    </details>
+    <p class="status" id="status">Loading your log…</p>
+  </section>
+</div></div>
+
+<script>
+{
+const N=[{k:'cal',name:'Calories',u:'',lim:false},{k:'protein',name:'Protein',u:'g',lim:false},{k:'fiber',name:'Fiber',u:'g',lim:false},{k:'sodium',name:'Sodium',u:'mg',lim:true}];
+const DEF={cal:2000,protein:120,fiber:30,sodium:2300};
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=n=>Math.round(n).toLocaleString();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let entries=[],goals={...DEF},metric='cal',db=null,local=false,day=ymd(new Date());
+$('day').value=day;
+
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+function totals(d){const t={cal:0,protein:0,fiber:0,sodium:0,n:0};for(const e of entries)if(e.date===d){N.forEach(x=>t[x.k]+=Number(e[x.k])||0);t.n++}return t}
+function state(x,v){const g=goals[x.k];if(!g)return'';if(x.lim)return v>g?'over':'';if(x.k==='cal')return v>g*1.05?'over':v>=g*.95?'met':'';return v>=g?'met':''}
+
+function renderLabel(){
+  const t=totals(day),today=ymd(new Date());
+  $('dayName').textContent=day===today?'Today':parse(day).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+  $('calTot').textContent=fmt(t.cal);
+  const c=N[0],cs=state(c,t.cal);
+  $('calTrack').className='track '+cs;$('calTrack').firstChild.style.width=Math.min(100,goals.cal?t.cal/goals.cal*100:0)+'%';
+  $('calNote').className='note '+cs;$('calNote').textContent=noteFor(c,t.cal);
+  $('rows').innerHTML=N.slice(1).map(x=>{const v=t[x.k],s=state(x,v),w=Math.min(100,goals[x.k]?v/goals[x.k]*100:0);
+    return `<div class="row"><div class="rh"><span><b>${x.name}</b> ${fmt(v)}${x.u}</span><span>${x.lim?'limit':'goal'} ${fmt(goals[x.k])}${x.u}</span></div><div class="track ${s}"><i style="width:${w}%"></i></div><div class="note ${s}">${esc(noteFor(x,v))}</div></div>`}).join('');
+  const list=entries.filter(e=>e.date===day).sort((a,b)=>(a.at||0)-(b.at||0));
+  $('items').innerHTML=list.length?list.map(e=>`<li><span class="nm">${esc(e.name||'Food')}</span><span class="vals">${fmt(e.cal||0)} cal · ${fmt(e.protein||0)} g protein · ${fmt(e.fiber||0)} g fiber · ${fmt(e.sodium||0)} mg sodium</span><button class="x" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.name||'food')}">Remove</button></li>`).join(''):'<li><p class="empty">Nothing logged for this day yet. Add your first food above.</p></li>';
+}
+function noteFor(x,v){const g=goals[x.k];if(!g)return'';const d=g-v;
+  if(x.lim)return d>=0?`${fmt(d)}${x.u} left under limit`:`${fmt(-d)}${x.u} over limit`;
+  if(x.k==='cal')return d>=0?`${fmt(d)} left`:`${fmt(-d)} over`;
+  return d>0?`${fmt(d)}${x.u} to go`:'Goal reached';}
+
+function days(n){const out=[];const base=new Date();for(let i=n-1;i>=0;i--){const d=new Date(base.getFullYear(),base.getMonth(),base.getDate()-i);out.push(ymd(d))}return out}
+
+function renderTabs(){$('tabs').innerHTML=N.map(x=>`<button type="button" data-m="${x.k}" aria-pressed="${x.k===metric}">${x.name}</button>`).join('')}
+
+let draw=()=>{};
+function renderChart(){
+  const s=$('chart'),x=N.find(n=>n.k===metric),ds=days(14),vals=ds.map(d=>totals(d)[metric]),g=goals[metric]||0;
+  draw=()=>{const W=s.clientWidth,H=s.clientHeight,L=48,R=10,T=14,B=28,iw=W-L-R,ih=H-T-B;
+    const mx=Math.max(g*1.15,...vals,1);const step=niceStep(mx/4);const top=Math.ceil(mx/step)*step;
+    const y=v=>T+ih-(v/top)*ih,bw=iw/ds.length,gap=Math.max(2,bw*.22);
+    let h='';for(let v=0;v<=top;v+=step)h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+    ds.forEach((d,i)=>{const v=vals[i],st=state(x,v),col=st==='over'?'var(--red)':st==='met'?'var(--green)':'var(--bar)';
+      const bx=L+i*bw+gap/2,w=bw-gap;if(v>0)h+=`<rect x="${bx}" y="${y(v)}" width="${w}" height="${T+ih-y(v)}" fill="${col}"/>`;
+      if(W>=520||i%2===(ds.length-1)%2){const dt=parse(d);h+=`<text x="${bx+w/2}" y="${H-8}" text-anchor="middle">${i===ds.length-1?'Today':(dt.getMonth()+1)+'/'+dt.getDate()}</text>`}});
+    if(g){h+=`<line x1="${L}" x2="${W-R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-R}" y="${y(g)-6}" text-anchor="end" style="fill:var(--ink);font-weight:700">${x.lim?'limit':'goal'} ${fmt(g)}${x.u}</text>`}
+    s.innerHTML=`<svg role="img" aria-label="${x.name} for the last 14 days">${h}</svg>`;};
+  draw();
+  $('histTitle').textContent=x.name+', last 14 days';
+}
+function niceStep(r){const p=10**Math.floor(Math.log10(r||1)),f=r/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+const ro=new ResizeObserver(()=>draw());ro.observe($('chart'));
+
+function renderTable(){
+  const set=[...new Set(entries.map(e=>e.date))].sort().reverse().slice(0,60);
+  $('tbody').innerHTML=set.length?set.map(d=>{const t=totals(d);return `<tr class="pick" data-d="${esc(d)}"><td>${parse(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</td>${N.map(x=>`<td class="${state(x,t[x.k])}">${fmt(t[x.k])}${x.u&&x.k!=='sodium'?' '+x.u:''}</td>`).join('')}</tr>`}).join(''):'<tr><td colspan="5" class="empty">Your history fills in as you log days.</td></tr>';
+}
+function renderGoals(){N.forEach(x=>$('g-'+x.k).value=goals[x.k])}
+function renderAll(){renderLabel();renderChart();renderTable()}
+
+// storage (localStorage on this device)
+async function addEntry(e){e.id='l'+Date.now()+Math.random().toString(36).slice(2,6);entries.push(e);lsSet('intake-entries',entries);renderAll()}
+async function removeEntry(id){entries=entries.filter(e=>e.id!==id);lsSet('intake-entries',entries);renderAll()}
+async function saveGoals(g){goals=g;renderGoals();renderAll();lsSet('intake-goals',g)}
+
+$('addForm').addEventListener('submit',async ev=>{ev.preventDefault();
+  const sv=parseFloat($('f-servings').value);const m=isNaN(sv)||sv<=0?1:sv;const e={date:day,name:$('f-name').value.trim().slice(0,80),at:Date.now()};let any=false;
+  N.forEach(x=>{const v=parseFloat($('f-'+x.k).value);e[x.k]=isNaN(v)?0:Math.round(v*m*10)/10;if(!isNaN(v))any=true});
+  const msg=$('formMsg');if(!any){msg.hidden=false;msg.textContent='Enter at least one amount.';return}msg.hidden=true;
+  try{await addEntry(e);['name','cal','protein','fiber','sodium'].forEach(k=>$('f-'+k).value='');$('f-servings').value=1;$('f-cal').focus()}
+  catch(err){msg.hidden=false;msg.textContent='Could not save that. Try again.'}
+});
+$('clearBtn').addEventListener('click',()=>{['name','cal','protein','fiber','sodium'].forEach(k=>$('f-'+k).value='');$('f-servings').value=1});
+$('items').addEventListener('click',ev=>{const b=ev.target.closest('.x');if(!b)return;
+  if(b.dataset.armed){removeEntry(b.dataset.id).catch(()=>{});}else{b.dataset.armed=1;b.textContent='Tap again';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Remove'}},2500)}});
+$('day').addEventListener('change',()=>{if($('day').value){day=$('day').value;renderLabel()}});
+$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;metric=b.dataset.m;renderTabs();renderChart()});
+$('tbody').addEventListener('click',ev=>{const r=ev.target.closest('tr.pick');if(!r)return;day=r.dataset.d;$('day').value=day;renderLabel();window.scrollTo({top:0,behavior:'smooth'})});
+$('goalForm').addEventListener('submit',ev=>{ev.preventDefault();const g={};N.forEach(x=>{const v=parseFloat($('g-'+x.k).value);g[x.k]=isNaN(v)||v<0?DEF[x.k]:v});saveGoals(g).catch(()=>{})});
+
+entries=lsGet('intake-entries')||[];
+{const g=lsGet('intake-goals');if(g)goals={...DEF,...g}}
+renderTabs();renderGoals();renderAll();
+$('status').textContent='Saved on this device.';
+
+// backup
+const bmsg=t=>{$('backupMsg').hidden=false;$('backupMsg').textContent=t};
+$('exportBtn').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify({app:'daily-intake',version:1,exported:new Date().toISOString(),goals,entries},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='intake-backup-'+ymd(new Date())+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  bmsg('Backup exported ('+entries.length+(entries.length===1?' entry':' entries')+').');
+});
+$('importFile').addEventListener('change',async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());
+    if(!d||!Array.isArray(d.entries))throw new Error('bad');
+    entries=d.entries.filter(e=>e&&typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e=>({id:String(e.id||('l'+Math.random().toString(36).slice(2))),date:e.date,name:String(e.name||'').slice(0,80),at:Number(e.at)||0,cal:Number(e.cal)||0,protein:Number(e.protein)||0,fiber:Number(e.fiber)||0,sodium:Number(e.sodium)||0}));
+    if(d.goals)goals={...DEF,...d.goals};
+    lsSet('intake-entries',entries);lsSet('intake-goals',goals);renderGoals();renderAll();
+    bmsg('Imported '+entries.length+(entries.length===1?' entry.':' entries.'));
+  }catch(e){bmsg("That file isn't a backup from this app.")}
+});
+
+// offline support
+if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+}
+</script>
+</body>
+</html>
