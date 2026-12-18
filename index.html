@@ -22,17 +22,26 @@
    PICTURE today's totals as a big label: heavy rules, each nutrient a bar toward its goal
    COLOUR pure white / black ink, tomato red for over-limit, leaf green for goal met
    TYPE Libre Franklin 900 + Libre Franklin
-   LAYOUT laptop: label left, entry form + today's foods right; history below full width. phone: label, form, foods, history */
+   LAYOUT laptop: label left; quick add, type-it-in and today's foods right; history below full width.
+          phone: quick add first (that's what you open it for), type-it-in, label, today's foods, history */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111110);--ink:light-dark(#0d0d0d,#f3f2ee);--soft:light-dark(#5c5c58,#a8a7a1);--line:light-dark(#d8d8d2,#34332f);--fill:light-dark(#f2f2ee,#1c1c1a);--red:light-dark(#d2361f,#ff6a4f);--green:light-dark(#1f8a43,#4fcf7a);--bar:light-dark(#0d0d0d,#f3f2ee)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",Helvetica,Arial,sans-serif;overflow-x:clip;margin:0;-webkit-text-size-adjust:100%}
 .band{padding-top:calc(clamp(20px,3vw,40px) + env(safe-area-inset-top,0px));padding-bottom:calc(clamp(20px,3vw,40px) + env(safe-area-inset-bottom,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1180px;margin:0 auto}
 h1{font-weight:900;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px}
 .sub{color:var(--soft);margin:0 0 24px}
-.top{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:760px){.top{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.sub.lede{margin-bottom:4px}
+.sync{font-size:14px;font-weight:600;color:var(--soft);margin:0 0 24px}
+.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:8px;vertical-align:1px}
+.sync.warn{color:var(--ink)}.sync.warn::before{background:var(--soft)}
+.sync.bad{color:var(--red)}.sync.bad::before{background:var(--red)}
+.hint{font-size:14px;color:var(--soft);margin:0 0 12px}
+.top{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);grid-template-areas:"quick" "manual" "label" "logged"}
+.label{grid-area:label}.quick{grid-area:quick}.manual{grid-area:manual}.logged{grid-area:logged}
+@media(min-width:760px){.top{column-gap:28px;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr;grid-template-areas:"label quick" "label manual" "label logged"}}
 .label{border:3px solid var(--ink);padding:10px 14px 14px;align-self:start}
 .label h2{font-weight:900;font-size:clamp(30px,4.4vw,42px);line-height:1;letter-spacing:-.02em;margin:0;padding-bottom:4px;border-bottom:1px solid var(--ink)}
 .dayline{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0;border-bottom:10px solid var(--ink);font-weight:600}
@@ -52,21 +61,56 @@ h1{font-weight:900;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacin
 .note{font-size:13px;color:var(--soft);margin-top:2px;white-space:nowrap}
 .note.over{color:var(--red);font-weight:600}.note.met{color:var(--green);font-weight:600}
 .panel{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
-.panel h3,.hist h3{font-weight:800;font-size:20px;margin:0 0 12px}
+.panel h3,.hist h3,.logged h3{font-weight:800;font-size:20px;margin:0 0 12px}
 .grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:1000px){.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.grid2{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 label{display:block;font-size:14px;font-weight:600}
-input[type=number],input[type=text]{display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);margin-top:4px}
+input[type=number],input[type=text],input[type=email],input[type=password]{display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);margin-top:4px}
 input:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .unit{color:var(--soft);font-weight:400}
 .btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 button{font:inherit;font-weight:800;min-height:44px;padding:0 18px;border-radius:6px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
 button.ghost{background:transparent;color:var(--ink)}
-.ghostbtn{display:inline-flex;align-items:center;font-weight:800;font-size:16px;min-height:44px;padding:0 18px;border-radius:6px;border:2px solid var(--ink);color:var(--ink);cursor:pointer}
+button.small{min-height:38px;padding:0 12px;font-size:14px}
+button.danger{background:transparent;color:var(--red);border-color:var(--red)}
+button:disabled{opacity:.5;cursor:default}
 button:hover{opacity:.85}button:active{transform:translateY(1px)}
-.list{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px}
+.check input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.msg{font-size:14px;margin:10px 0 0}
+.signin{border:3px solid var(--ink);margin-bottom:24px}
+/* quick add */
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.ph h3{margin:0}
+.cat{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:18px 0 10px}
+#tiles>.cat:first-child{margin-top:4px}
+.tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:1px;min-height:76px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-weight:400;line-height:1.25}
+.tile .tn{font-weight:800}
+.tile .ts,.tile .tv{font-size:13px;color:var(--soft)}
+.tile.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--fill)}
+.tile .badge{position:absolute;top:-9px;right:-6px;background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;border-radius:999px;padding:1px 8px;box-shadow:0 0 0 2px var(--bg)}
+.editing .tile{border-style:dashed;border-color:var(--soft)}
+.tile.add{justify-content:center;align-items:center;font-weight:800;border-style:dashed}
+.plate{position:sticky;bottom:0;z-index:2;margin:16px -16px -16px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:5px solid var(--ink);border-radius:0 0 9px 9px;box-shadow:0 -12px 18px -16px rgba(0,0,0,.6)}
+.plist{list-style:none;margin:0;padding:0;max-height:30vh;overflow:auto}
+.plist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0;border-bottom:1px solid var(--line)}
+.plist .pn{font-weight:700;line-height:1.2}
+.plist .pn small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.step{display:flex;align-items:center;gap:4px;flex:none}
+.step button{width:40px;min-height:40px;padding:0;background:transparent;color:var(--ink);border:1px solid var(--soft);font-size:22px;font-weight:600;line-height:1}
+.step input[type=number]{width:58px;margin:0;text-align:center;padding:7px 4px;font-weight:700}
+.psum{font-size:14px;font-weight:700;margin:10px 0 0}
+.ok{font-weight:700;margin:0;color:var(--green)}
+.manual{padding:2px 16px}
+.manual[open]{padding-bottom:16px}
+.top details{margin-top:0}
+/* today's foods */
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .list .nm{font-weight:600;overflow-wrap:anywhere}
+.list .qty{color:var(--soft);font-weight:700}
 .list .vals{grid-column:1;font-size:14px;color:var(--soft)}
 .list .x{grid-row:1/3;grid-column:2;min-height:40px;padding:0 12px;background:transparent;color:var(--soft);border:1px solid var(--line);font-weight:600}
 .empty{color:var(--soft);padding:14px 0;margin:0}
@@ -85,7 +129,11 @@ td{font-variant-numeric:tabular-nums}
 td.over{color:var(--red);font-weight:700}td.met{color:var(--green);font-weight:700}
 tr.pick{cursor:pointer}tr.pick:hover td{background:var(--fill)}
 details{margin-top:24px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-.status{font-size:13px;color:var(--soft);margin-top:20px}
+dialog{border:3px solid var(--ink);border-radius:10px;padding:18px;background:var(--bg);color:var(--ink);width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h3{font-weight:900;font-size:24px;line-height:1.1;margin:0 0 14px}
+dialog label{margin-top:10px}
+.per{font-weight:800;margin:16px 0 0}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
 @media(prefers-reduced-motion:reduce){.track i{transition:none}}
 </style>
@@ -94,7 +142,19 @@ details{margin-top:24px}summary{cursor:pointer;font-weight:700;min-height:44px;d
 
 <div class="band"><div class="wrap">
   <h1>Daily intake</h1>
-  <p class="sub">Type in what's on the label. Totals add up for the day and stay in your history.</p>
+  <p class="sub lede">Tap what you ate, set the servings, log it.</p>
+  <p class="sync" id="sync">Loading your log…</p>
+
+  <form class="panel signin" id="signin" hidden>
+    <h3>Sign in to save to your account</h3>
+    <p class="hint">Use the same email and password as Iron Ledger. Your food log is then saved in the same Supabase project as your workouts and weigh-ins. Until you sign in, it stays on this device.</p>
+    <div class="grid2">
+      <label for="si-email">Email<input type="email" id="si-email" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+      <label for="si-pass">Password<input type="password" id="si-pass" autocomplete="current-password"></label>
+    </div>
+    <div class="btns"><button type="submit" id="siBtn">Sign in</button></div>
+    <p class="msg" id="siMsg" hidden></p>
+  </form>
 
   <div class="top">
     <section class="label" aria-label="Day totals">
@@ -105,10 +165,24 @@ details{margin-top:24px}summary{cursor:pointer;font-weight:700;min-height:44px;d
       <div id="rows"></div>
     </section>
 
-    <div>
-      <form class="panel" id="addForm" autocomplete="off">
-        <h3>Add food</h3>
-        <label for="f-name">What was it <span class="unit">(optional)</span><input type="text" id="f-name" placeholder="e.g. Chicken wrap"></label>
+    <section class="panel quick" aria-labelledby="quickTitle">
+      <div class="ph"><h3 id="quickTitle">Quick add</h3><button type="button" class="ghost small" id="editBtn" aria-pressed="false">Edit foods</button></div>
+      <p class="hint" id="quickHint"></p>
+      <div id="tiles"></div>
+      <div class="plate" id="plate" hidden>
+        <ul class="plist" id="plateList" aria-label="On your plate"></ul>
+        <div id="plateFoot">
+          <p class="psum" id="plateSum"></p>
+          <div class="btns"><button type="button" id="logBtn">Log</button><button type="button" class="ghost" id="plateClear">Clear</button></div>
+        </div>
+        <p class="ok" id="plateMsg" role="status" hidden></p>
+      </div>
+    </section>
+
+    <details class="panel manual" id="manual">
+      <summary>Something else? Type it in</summary>
+      <form id="addForm" autocomplete="off">
+        <label for="f-name">What was it <span class="unit">(optional)</span><input type="text" id="f-name" maxlength="80" placeholder="e.g. Chicken wrap"></label>
         <div class="grid4" style="margin-top:10px">
           <label for="f-cal">Calories<input type="number" inputmode="decimal" min="0" step="any" id="f-cal"></label>
           <label for="f-protein">Protein <span class="unit">g</span><input type="number" inputmode="decimal" min="0" step="any" id="f-protein"></label>
@@ -116,11 +190,16 @@ details{margin-top:24px}summary{cursor:pointer;font-weight:700;min-height:44px;d
           <label for="f-sodium">Sodium <span class="unit">mg</span><input type="number" inputmode="decimal" min="0" step="any" id="f-sodium"></label>
         </div>
         <label for="f-servings" style="margin-top:10px;max-width:180px">Servings<input type="number" inputmode="decimal" min="0" step="any" id="f-servings" value="1"></label>
+        <label class="check" for="f-save"><input type="checkbox" id="f-save"> Also save it to Quick add</label>
         <div class="btns"><button type="submit">Add to day</button><button type="button" class="ghost" id="clearBtn">Clear</button></div>
-        <p class="empty" id="formMsg" hidden></p>
+        <p class="msg" id="formMsg" hidden></p>
       </form>
+    </details>
+
+    <section class="logged" aria-labelledby="loggedTitle">
+      <h3 id="loggedTitle">Logged <span id="itemsDay">today</span></h3>
       <ul class="list" id="items"></ul>
-    </div>
+    </section>
   </div>
 
   <section class="hist">
@@ -140,58 +219,451 @@ details{margin-top:24px}summary{cursor:pointer;font-weight:700;min-height:44px;d
       </form>
     </details>
     <details>
-      <summary>Backup</summary>
-      <p class="sub" style="margin:4px 0 12px">Your log is saved on this device only. Export a backup now and then, and import it to restore or move to a new phone. Importing replaces what's here.</p>
+      <summary>Account and backup</summary>
+      <p class="sub" id="acct" style="margin:4px 0 8px"></p>
+      <p class="hint">Your log is saved in your Supabase account, in the same project as Iron Ledger. Export a copy whenever you like.</p>
       <div class="btns" style="margin-top:0">
         <button type="button" id="exportBtn">Export backup</button>
-        <label class="ghostbtn" for="importFile">Import backup<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+        <button type="button" class="ghost" id="signOutBtn">Sign out</button>
       </div>
       <p class="empty" id="backupMsg" hidden></p>
     </details>
-    <p class="status" id="status">Loading your log…</p>
   </section>
 </div></div>
 
+<dialog id="foodDlg" aria-labelledby="fdTitle">
+  <form id="foodForm" autocomplete="off">
+    <h3 id="fdTitle">Edit food</h3>
+    <label for="fd-name">Name<input type="text" id="fd-name" maxlength="80"></label>
+    <label for="fd-serving">One serving is <span class="unit">(e.g. 1 large egg, ¾ cup)</span><input type="text" id="fd-serving" maxlength="60"></label>
+    <label for="fd-category">Group<input type="text" id="fd-category" maxlength="40" list="cats"></label>
+    <datalist id="cats"></datalist>
+    <p class="per">Per serving</p>
+    <div class="grid4">
+      <label for="fd-cal">Calories<input type="number" inputmode="decimal" min="0" step="any" id="fd-cal"></label>
+      <label for="fd-protein">Protein <span class="unit">g</span><input type="number" inputmode="decimal" min="0" step="any" id="fd-protein"></label>
+      <label for="fd-fiber">Fiber <span class="unit">g</span><input type="number" inputmode="decimal" min="0" step="any" id="fd-fiber"></label>
+      <label for="fd-sodium">Sodium <span class="unit">mg</span><input type="number" inputmode="decimal" min="0" step="any" id="fd-sodium"></label>
+    </div>
+    <p class="hint" style="margin:12px 0 0">Changing these doesn't change food you've already logged.</p>
+    <p class="msg" id="fdMsg" style="color:var(--red)" hidden></p>
+    <div class="btns">
+      <button type="submit">Save</button>
+      <button type="button" class="ghost" id="fdCancel">Cancel</button>
+      <button type="button" class="danger" id="fdDelete">Delete</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 {
+/* ---------------------------------------------------------------- config
+   Same Supabase project and accounts as Iron Ledger. The publishable key is
+   public by design; row-level security (supabase/schema.sql) is what keeps
+   each account's rows its own. */
+const SB={url:'https://fhfpcknbivgdsefllloi.supabase.co',key:'sb_publishable_hG3P3R3JKhwSLa6pPXjayQ_3kGAb8T1'};
+const KEEP_DAYS=400; // how much history the app loads; older days stay in Supabase
+// Both apps are served from the same github.io origin, so these keys share
+// localStorage with Iron Ledger's: keep the "intake." prefix.
+const K={auth:'intake.auth',cache:'intake.cache',outbox:'intake.outbox',moved:'intake.legacyMoved',goalsMoved:'intake.legacyGoalsMoved'};
+
 const N=[{k:'cal',name:'Calories',u:'',lim:false},{k:'protein',name:'Protein',u:'g',lim:false},{k:'fiber',name:'Fiber',u:'g',lim:false},{k:'sodium',name:'Sodium',u:'mg',lim:true}];
 const DEF={cal:2000,protein:120,fiber:30,sodium:2300};
+
+/* The quick foods a new account starts with. Numbers are for ONE serving,
+   from USDA data or typical labels; brands differ, so each one can be edited
+   in the app (Edit foods). The burrito bowls are rough estimates. */
+const STARTER=[
+  {name:'Eggs',serving:'1 large egg',category:'Staples',cal:72,protein:6.3,fiber:0,sodium:71},
+  {name:'Greek yogurt',serving:'¾ cup (170 g), plain nonfat',category:'Staples',cal:90,protein:17,fiber:0,sodium:60},
+  {name:'Cottage cheese',serving:'½ cup (113 g), 2%',category:'Staples',cal:90,protein:12,fiber:0,sodium:350},
+  {name:'Chocolate chips',serving:'1 tbsp (14 g), semi-sweet',category:'Yogurt add-ins',cal:70,protein:0.6,fiber:0.8,sodium:2},
+  {name:'Honey',serving:'1 tbsp (21 g)',category:'Yogurt add-ins',cal:64,protein:0.1,fiber:0,sodium:1},
+  {name:'Granola',serving:'¼ cup (30 g)',category:'Yogurt add-ins',cal:140,protein:3,fiber:2,sodium:40},
+  {name:'Powdered peanut butter',serving:'2 tbsp (13 g)',category:'Yogurt add-ins',cal:60,protein:6,fiber:1,sodium:90},
+  {name:'Raspberries',serving:'1 cup (123 g)',category:'Fruit',cal:64,protein:1.5,fiber:8,sodium:1},
+  {name:'Banana',serving:'1 medium',category:'Fruit',cal:105,protein:1.3,fiber:3.1,sodium:1},
+  {name:'Cashews',serving:'1 oz (28 g), about 18, unsalted',category:'Nuts',cal:157,protein:5.2,fiber:0.9,sodium:3},
+  {name:'Almonds',serving:'1 oz (28 g), about 23',category:'Nuts',cal:164,protein:6,fiber:3.5,sodium:0},
+  {name:'Burrito bowl, chicken',serving:'1 bowl (estimate: edit to match yours)',category:'Meals',cal:650,protein:50,fiber:9,sodium:1000},
+  {name:'Burrito bowl, ground beef',serving:'1 bowl (estimate: edit to match yours)',category:'Meals',cal:730,protein:45,fiber:9,sodium:950}
+];
+
+/* ---------------------------------------------------------------- helpers */
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const shortDay=d=>parse(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 const fmt=n=>Math.round(n).toLocaleString();
+const fmt1=n=>{const v=Math.round((Number(n)||0)*10)/10;return v<10&&v%1?v.toFixed(1):fmt(v)};
+const num=n=>String(Math.round((Number(n)||0)*100)/100);
+const r1=n=>Math.round(n*10)/10;
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let entries=[],goals={...DEF},metric='cal',db=null,local=false,day=ymd(new Date());
-$('day').value=day;
-
+const nn=o=>{const r={};for(const k in o||{})if(o[k]!=null&&o[k]!==''&&!isNaN(o[k]))r[k]=Number(o[k]);return r};
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
-function totals(d){const t={cal:0,protein:0,fiber:0,sodium:0,n:0};for(const e of entries)if(e.date===d){N.forEach(x=>t[x.k]+=Number(e[x.k])||0);t.n++}return t}
+/* ---------------------------------------------------------------- state
+   base    what the account had at the last download (kept on the device)
+   outbox  changes made here that haven't reached the account yet
+   What's on screen is base with the outbox applied on top, so logging works
+   with no signal and the numbers never jump back while an upload is pending. */
+let session=lsGet(K.auth);
+let base=lsGet(K.cache)||{user:null,entries:[],foods:null,goals:{}};
+let outbox=lsGet(K.outbox)||[];
+let entries=[],foods=[],goals={...DEF};
+let metric='cal',day=today(),followToday=true,plate=[],editing=false;
+let sync={state:'idle',msg:''},lastPull=0,retryTimer=0;
+const legacyGoals=nn(lsGet('intake-goals')); // goals saved by the device-only version
+
+function ensureFoods(){if(!base.foods){base.foods=STARTER.map((f,i)=>({id:uuid(),...f,sort:i}));lsSet(K.cache,base)}}
+function rebuild(){
+  ensureFoods();
+  entries=base.entries.slice();foods=base.foods.slice();goals={...DEF,...legacyGoals,...nn(base.goals)};
+  outbox.forEach(applyOp);
+}
+function applyOp(op){
+  if(op.t==='entry+'){if(!entries.some(e=>e.id===op.row.id))entries.push(op.row)}
+  else if(op.t==='entry-')entries=entries.filter(e=>e.id!==op.id);
+  else if(op.t==='food+'){const i=foods.findIndex(f=>f.id===op.row.id);if(i<0)foods.push(op.row);else foods[i]=op.row}
+  else if(op.t==='food-')foods=foods.filter(f=>f.id!==op.id);
+  else if(op.t==='goals')goals={...goals,...nn(op.row)};
+}
+// Every edit goes through here: show it now, remember it, upload it.
+function change(ops){
+  [].concat(ops).forEach(op=>{outbox.push(op);applyOp(op)});
+  lsSet(K.outbox,outbox);renderAll();kick();
+}
+
+// The device-only version kept entries under "intake-entries". Queue them for
+// upload once; the old copy is left where it was.
+function moveLegacyEntries(){
+  if(lsGet(K.moved))return;
+  const old=lsGet('intake-entries');
+  if(Array.isArray(old))for(const e of old){
+    if(!e||typeof e.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.date))continue;
+    const row={id:uuid(),day:e.date,name:String(e.name||'').slice(0,80),servings:1,food_id:null,logged_at:new Date(Number(e.at)||parse(e.date).getTime()).toISOString()};
+    N.forEach(x=>row[x.k]=Math.max(0,Number(e[x.k])||0));
+    outbox.push({t:'entry+',row});
+  }
+  lsSet(K.outbox,outbox);lsSet(K.moved,true);
+}
+// Goals from the device-only version fill any goal the account doesn't have yet.
+function moveLegacyGoals(){
+  if(lsGet(K.goalsMoved)||!Object.keys(legacyGoals).length)return;
+  const fill={};N.forEach(x=>{if(base.goals[x.k]==null&&legacyGoals[x.k]!=null)fill[x.k]=legacyGoals[x.k]});
+  lsSet(K.goalsMoved,true);
+  if(Object.keys(fill).length){outbox.push({t:'goals',row:fill});lsSet(K.outbox,outbox);kick()}
+}
+
+/* ---------------------------------------------------------------- Supabase
+   Plain fetch against the REST endpoints, like Iron Ledger: no library. */
+async function api(path,o={}){
+  const h={apikey:SB.key,'Content-Type':'application/json'};
+  if(o.token)h.Authorization='Bearer '+o.token;
+  if(o.prefer)h.Prefer=o.prefer;
+  let res;
+  try{res=await fetch(SB.url+path,{method:o.method||'GET',headers:h,body:o.body===undefined?undefined:JSON.stringify(o.body)})}
+  catch(e){const err=new Error('offline');err.status=0;err.offline=true;throw err}
+  const text=await res.text();let b=null;
+  try{b=text?JSON.parse(text):null}catch(e){b=text}
+  if(!res.ok){const err=new Error((b&&typeof b==='object'&&(b.msg||b.message||b.error_description||b.error))||('HTTP '+res.status));err.status=res.status;err.body=b;throw err}
+  return b;
+}
+function adopt(s){
+  if(!s||!s.access_token)throw new Error('No session came back from the server.');
+  const u=s.user||(session&&session.user)||{};
+  session={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at?s.expires_at*1000:Date.now()+(s.expires_in||3600)*1000,user:{id:u.id,email:u.email||''}};
+  lsSet(K.auth,session);
+}
+// The server says the session is over (revoked or expired refresh token).
+// Keep the data and the outbox; ask to sign in again.
+function lost(){
+  session=null;lsSet(K.auth,null);
+  sync={state:'idle',msg:'Signed out. Sign in again to keep saving to your account.'};renderSync();
+  const err=new Error('signed out');err.signedOut=true;return err;
+}
+// Access tokens last an hour. A refresh hands back a new pair and retires the
+// old refresh token, so the new one is saved every time.
+let refreshing=null;
+function refresh(){
+  if(!refreshing)refreshing=api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh_token}})
+    .then(b=>{refreshing=null;adopt(b)},err=>{refreshing=null;if(err.status===400||err.status===401)throw lost();throw err});
+  return refreshing;
+}
+async function authed(path,o={}){
+  const s=lsGet(K.auth);if(s)session=s; // another tab may have refreshed already
+  if(!session)throw lost();
+  if(session.expires_at-Date.now()<60000)await refresh();
+  try{return await api(path,{...o,token:session.access_token})}
+  catch(err){if(err.status===401&&session){await refresh();return api(path,{...o,token:session.access_token})}throw err}
+}
+async function signIn(email,password){
+  adopt(await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}}));
+  // A different account on this device: the old account's data isn't this one's.
+  if(base.user&&base.user!==session.user.id){base={user:null,entries:[],foods:null,goals:{}};outbox=[];lsSet(K.outbox,outbox)}
+  base.user=session.user.id;lsSet(K.cache,base);
+  rebuild();renderAll();
+  await syncNow();
+}
+function signOut(){
+  const old=session;session=null;lsSet(K.auth,null);sync={state:'idle',msg:''};renderSync();
+  if(old&&old.user.email)$('si-email').value=old.user.email;
+  // scope=local ends only this app's session, so Iron Ledger stays signed in.
+  if(old)api('/auth/v1/logout?scope=local',{method:'POST',token:old.access_token}).catch(()=>{});
+}
+function explain(err){
+  const c=err.body&&typeof err.body==='object'&&(err.body.code||err.body.error_code);
+  if(err.offline)return "Can't reach your account right now.";
+  if(c==='invalid_credentials'||/invalid login credentials/i.test(err.message))return "That email and password don't match. Use the same ones as Iron Ledger.";
+  if(c==='email_not_confirmed')return "That account's email address hasn't been confirmed yet.";
+  if(err.status===429)return 'Too many tries. Wait a minute and try again.';
+  if(c==='PGRST205'||c==='42P01')return "The nutrition tables aren't in Supabase yet. Run supabase/schema.sql there.";
+  if(c==='42501'||err.status===403)return 'Supabase refused this. Check that supabase/schema.sql has been run.';
+  return err.message||'Something went wrong.';
+}
+
+/* ---------------------------------------------------------------- sync
+   One step at a time: upload the outbox in order, then (on a full sync)
+   download the account. Uploads are safe to repeat: entries have ids made
+   here, so a retry after a dropped connection can't log a food twice. */
+let chain=Promise.resolve();
+function run(fn){const p=chain.then(fn);chain=p.catch(()=>{});return p}
+let kickT=0;
+function kick(){clearTimeout(kickT);kickT=setTimeout(()=>run(()=>step(false)),300)}
+function syncNow(){return run(()=>step(true))}
+async function step(full){
+  if(!session){renderSync();return}
+  clearTimeout(retryTimer);setSync('busy');
+  try{await flush();if(full)await pull();setSync('ok')}
+  catch(err){
+    if(err.signedOut)return;
+    setSync(err.offline||err.status>=500||err.status===429?'offline':'error',explain(err));
+    retryTimer=setTimeout(()=>syncNow().catch(()=>{}),30000);
+  }
+}
+// 400 and 409 mean the server will never take this change (bad data, a name
+// that's taken, a deleted food). Drop it and say so rather than retry forever.
+const refused=err=>err.status===400||err.status===409||err.status===422;
+let dropped=[];
+async function flush(){
+  while(outbox.length&&session){
+    const op=outbox[0];let n=1;
+    try{
+      if(op.t==='entry+'){
+        while(n<outbox.length&&n<200&&outbox[n].t==='entry+')n++;
+        await sendEntries(outbox.slice(0,n).map(o=>o.row));
+      }
+      else if(op.t==='entry-')await authed('/rest/v1/nutrition_entries?id=eq.'+encodeURIComponent(op.id),{method:'DELETE',prefer:'return=minimal'});
+      else if(op.t==='food+'){const f=op.row;await authed('/rest/v1/nutrition_foods',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:{id:f.id,name:f.name,serving:f.serving,category:f.category,cal:f.cal,protein:f.protein,fiber:f.fiber,sodium:f.sodium,sort:f.sort}})}
+      else if(op.t==='food-')await authed('/rest/v1/nutrition_foods?id=eq.'+encodeURIComponent(op.id),{method:'DELETE',prefer:'return=minimal'});
+      else if(op.t==='goals')await authed('/rest/v1/nutrition_settings',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:{user_id:session.user.id,...op.row}});
+    }catch(err){
+      if(!refused(err))throw err;
+      dropped.push(op.t==='food+'?`Couldn't save ${op.row.name} to Quick add (${explain(err)}).`:`A change couldn't be saved (${explain(err)}).`);
+    }
+    outbox.splice(0,n);lsSet(K.outbox,outbox);
+  }
+}
+async function sendEntries(rows){
+  const body=rows.map(r=>({id:r.id,day:r.day,name:r.name,servings:r.servings,cal:r.cal,protein:r.protein,fiber:r.fiber,sodium:r.sodium,food_id:r.food_id||null,logged_at:r.logged_at}));
+  const send=()=>authed('/rest/v1/nutrition_entries',{method:'POST',prefer:'resolution=ignore-duplicates,return=minimal',body});
+  try{await send()}
+  catch(err){
+    // 23503: the quick food it came from was deleted (or was never uploaded).
+    // The entry keeps its own numbers, so save it without the link.
+    if(!(err.body&&err.body.code==='23503'))throw err;
+    body.forEach(b=>b.food_id=null);await send();
+  }
+}
+async function getAll(path){let out=[];for(let off=0;;off+=1000){const page=await authed(path+'&limit=1000&offset='+off);out=out.concat(page);if(page.length<1000)return out}}
+const FOODS='/rest/v1/nutrition_foods?select=id,name,serving,category,cal,protein,fiber,sodium,sort&order=sort,name';
+async function pull(){
+  const since=ymd(new Date(Date.now()-KEEP_DAYS*864e5));
+  let [es,fs,st]=await Promise.all([
+    getAll('/rest/v1/nutrition_entries?select=id,day,name,servings,cal,protein,fiber,sodium,food_id,logged_at&day=gte.'+since+'&order=day,logged_at,id'),
+    authed(FOODS),
+    authed('/rest/v1/nutrition_settings?select=cal,protein,fiber,sodium,foods_seeded')
+  ]);
+  st=st[0]||null;
+  if(!st||!st.foods_seeded){await seed();fs=await authed(FOODS)}
+  base={user:session.user.id,
+    entries:es.map(e=>({id:e.id,day:e.day,name:e.name,servings:Number(e.servings),cal:Number(e.cal),protein:Number(e.protein),fiber:Number(e.fiber),sodium:Number(e.sodium),food_id:e.food_id,logged_at:e.logged_at})),
+    foods:fs.map(f=>({id:f.id,name:f.name,serving:f.serving,category:f.category,cal:Number(f.cal),protein:Number(f.protein),fiber:Number(f.fiber),sodium:Number(f.sodium),sort:f.sort})),
+    goals:st?{cal:st.cal,protein:st.protein,fiber:st.fiber,sodium:st.sodium}:{}};
+  lsSet(K.cache,base);lastPull=Date.now();
+  moveLegacyGoals();rebuild();renderAll();
+}
+// Once per account: add the starter foods. A food with the same name is left alone.
+async function seed(){
+  const uid=session.user.id;
+  await authed('/rest/v1/nutrition_foods?on_conflict=user_id,name',{method:'POST',prefer:'resolution=ignore-duplicates,return=minimal',
+    body:STARTER.map((f,i)=>({user_id:uid,name:f.name,serving:f.serving,category:f.category,cal:f.cal,protein:f.protein,fiber:f.fiber,sodium:f.sodium,sort:i}))});
+  await authed('/rest/v1/nutrition_settings',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:{user_id:uid,foods_seeded:true}});
+}
+function setSync(state,msg){sync={state,msg:msg||''};renderSync()}
+function renderSync(){
+  const n=outbox.length,w=plural(n,'change');let t,cls='';
+  if(!session){t=sync.msg||'Not signed in: saved on this device only.';if(n)t+=` ${w} will upload when you sign in.`;cls='warn'}
+  else if(sync.state==='busy')t='Saving…';
+  else if(sync.state==='offline'){t=n?`Offline. ${w} saved here, uploading when you're back online.`:"Offline. Showing what's saved on this device.";cls='warn'}
+  else if(sync.state==='error'){t=sync.msg+(n?` ${w} waiting to upload.`:'');cls='bad'}
+  else t=n?`${w} waiting to upload.`:'Saved to your account.';
+  if(dropped.length&&session&&sync.state==='ok'){t=dropped.join(' ');cls='bad';dropped=[]}
+  $('sync').textContent=t;$('sync').className='sync '+cls;
+  $('signin').hidden=!!session;
+  $('acct').textContent=session?`Signed in as ${session.user.email}.`:'Not signed in.';
+  $('signOutBtn').hidden=!session;
+}
+
+/* ---------------------------------------------------------------- label */
+function totals(d){const t={cal:0,protein:0,fiber:0,sodium:0,n:0};for(const e of entries)if(e.day===d){N.forEach(x=>t[x.k]+=Number(e[x.k])||0);t.n++}return t}
 function state(x,v){const g=goals[x.k];if(!g)return'';if(x.lim)return v>g?'over':'';if(x.k==='cal')return v>g*1.05?'over':v>=g*.95?'met':'';return v>=g?'met':''}
-
+function noteFor(x,v){const g=goals[x.k];if(!g)return'';const d=g-v;
+  if(x.lim)return d>=0?`${fmt(d)}${x.u} left under limit`:`${fmt(-d)}${x.u} over limit`;
+  if(x.k==='cal')return d>=0?`${fmt(d)} left`:`${fmt(-d)} over`;
+  return d>0?`${fmt(d)}${x.u} to go`:'Goal reached';}
 function renderLabel(){
-  const t=totals(day),today=ymd(new Date());
-  $('dayName').textContent=day===today?'Today':parse(day).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+  const t=totals(day);
+  $('dayName').textContent=day===today()?'Today':parse(day).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
   $('calTot').textContent=fmt(t.cal);
   const c=N[0],cs=state(c,t.cal);
   $('calTrack').className='track '+cs;$('calTrack').firstChild.style.width=Math.min(100,goals.cal?t.cal/goals.cal*100:0)+'%';
   $('calNote').className='note '+cs;$('calNote').textContent=noteFor(c,t.cal);
   $('rows').innerHTML=N.slice(1).map(x=>{const v=t[x.k],s=state(x,v),w=Math.min(100,goals[x.k]?v/goals[x.k]*100:0);
     return `<div class="row"><div class="rh"><span><b>${x.name}</b> ${fmt(v)}${x.u}</span><span>${x.lim?'limit':'goal'} ${fmt(goals[x.k])}${x.u}</span></div><div class="track ${s}"><i style="width:${w}%"></i></div><div class="note ${s}">${esc(noteFor(x,v))}</div></div>`}).join('');
-  const list=entries.filter(e=>e.date===day).sort((a,b)=>(a.at||0)-(b.at||0));
-  $('items').innerHTML=list.length?list.map(e=>`<li><span class="nm">${esc(e.name||'Food')}</span><span class="vals">${fmt(e.cal||0)} cal · ${fmt(e.protein||0)} g protein · ${fmt(e.fiber||0)} g fiber · ${fmt(e.sodium||0)} mg sodium</span><button class="x" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.name||'food')}">Remove</button></li>`).join(''):'<li><p class="empty">Nothing logged for this day yet. Add your first food above.</p></li>';
+  $('itemsDay').textContent=day===today()?'today':shortDay(day);
+  const list=entries.filter(e=>e.day===day).sort((a,b)=>Date.parse(a.logged_at)-Date.parse(b.logged_at));
+  $('items').innerHTML=list.length?list.map(e=>`<li><span class="nm">${esc(e.name||'Food')}${Number(e.servings)!==1?` <span class="qty">×${num(e.servings)}</span>`:''}</span><span class="vals">${fmt(e.cal||0)} cal · ${fmt(e.protein||0)} g protein · ${fmt(e.fiber||0)} g fiber · ${fmt(e.sodium||0)} mg sodium</span><button class="x" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.name||'food')}">Remove</button></li>`).join(''):'<li><p class="empty">Nothing logged for this day yet.</p></li>';
 }
-function noteFor(x,v){const g=goals[x.k];if(!g)return'';const d=g-v;
-  if(x.lim)return d>=0?`${fmt(d)}${x.u} left under limit`:`${fmt(-d)}${x.u} over limit`;
-  if(x.k==='cal')return d>=0?`${fmt(d)} left`:`${fmt(-d)} over`;
-  return d>0?`${fmt(d)}${x.u} to go`:'Goal reached';}
 
-function days(n){const out=[];const base=new Date();for(let i=n-1;i>=0;i--){const d=new Date(base.getFullYear(),base.getMonth(),base.getDate()-i);out.push(ymd(d))}return out}
+/* ---------------------------------------------------------------- quick add
+   Tap a food to put a serving on the plate, tap again for another; − and +
+   change it by half a serving. One tap on Log saves everything on the plate. */
+function renderQuick(){
+  const box=$('tiles'),ae=document.activeElement,had=ae&&box.contains(ae)?ae.dataset.id:null;
+  const by=new Map();
+  foods.slice().sort((a,b)=>(a.sort-b.sort)||a.name.localeCompare(b.name)).forEach(f=>{const c=f.category||'Other';if(!by.has(c))by.set(c,[]);by.get(c).push(f)});
+  let h='';
+  for(const [cat,list] of by)h+=`<h4 class="cat">${esc(cat)}</h4><div class="tiles">${list.map(tile).join('')}</div>`;
+  if(editing)h+=`<h4 class="cat">New</h4><div class="tiles"><button type="button" class="tile add" data-id="new">+ Add a food</button></div>`;
+  else if(!foods.length)h='<p class="empty">No quick foods yet. Tap Edit foods to add the ones you eat most.</p>';
+  box.innerHTML=h;box.classList.toggle('editing',editing);
+  $('editBtn').textContent=editing?'Done':'Edit foods';$('editBtn').setAttribute('aria-pressed',String(editing));
+  $('quickHint').textContent=editing?'Tap a food to change its serving or numbers, or add a new one.':'Tap a food to add a serving. Tap again for another, or use − and + for half servings.';
+  if(had){const b=box.querySelector(`[data-id="${CSS.escape(had)}"]`);if(b)b.focus()}
+}
+function tile(f){
+  const p=!editing&&plate.find(x=>x.id===f.id);
+  const label=editing?`Edit ${f.name}`:`Add ${f.name}, ${f.serving}, ${fmt(f.cal)} calories, ${fmt1(f.protein)} grams protein`+(p?`. ${num(p.qty)} on your plate`:'');
+  return `<button type="button" class="tile${p?' on':''}" data-id="${esc(f.id)}" aria-label="${esc(label)}"><span class="tn">${esc(f.name)}</span><span class="ts">${esc(f.serving)}</span><span class="tv">${fmt(f.cal)} cal · ${fmt1(f.protein)} g protein</span>${p?`<span class="badge">×${num(p.qty)}</span>`:''}</button>`;
+}
+const plateRows=()=>plate.map(p=>({p,f:foods.find(f=>f.id===p.id)})).filter(x=>x.f);
+function renderPlate(){
+  plate=plate.filter(p=>foods.some(f=>f.id===p.id));
+  const rows=plateRows();
+  $('plateList').innerHTML=rows.map(({p,f})=>`<li data-id="${esc(f.id)}"><span class="pn">${esc(f.name)}<small>${esc(f.serving)}</small></span><span class="step"><button type="button" class="dec" aria-label="Half a serving less ${esc(f.name)}">−</button><input type="number" inputmode="decimal" min="0" step="any" value="${num(p.qty)}" aria-label="Servings of ${esc(f.name)}"><button type="button" class="inc" aria-label="Half a serving more ${esc(f.name)}">+</button></span></li>`).join('');
+  $('plateFoot').hidden=!rows.length;
+  $('plate').hidden=!rows.length&&$('plateMsg').hidden;
+  renderPlateSum();
+}
+function renderPlateSum(){
+  const t={cal:0,protein:0,fiber:0,sodium:0},rows=plateRows().filter(x=>x.p.qty>0);
+  rows.forEach(({p,f})=>N.forEach(x=>t[x.k]+=(Number(f[x.k])||0)*p.qty));
+  $('plateSum').textContent=`${fmt(t.cal)} cal · ${fmt1(t.protein)} g protein · ${fmt1(t.fiber)} g fiber · ${fmt(t.sodium)} mg sodium`;
+  $('logBtn').textContent='Log '+plural(rows.length,'item')+(day===today()?'':' to '+shortDay(day));
+  $('logBtn').disabled=!rows.length;
+}
+let pmT=0;
+function plateMsg(t){
+  clearTimeout(pmT);$('plateMsg').textContent=t;$('plateMsg').hidden=!t;renderPlate();
+  if(t)pmT=setTimeout(()=>plateMsg(''),6000);
+}
+$('tiles').addEventListener('click',ev=>{
+  const b=ev.target.closest('.tile');if(!b)return;const id=b.dataset.id;
+  if(editing){openFood(id==='new'?null:foods.find(f=>f.id===id));return}
+  const p=plate.find(x=>x.id===id);
+  if(p)p.qty=Math.round((p.qty+1)*100)/100;else plate.push({id,qty:1});
+  $('plateMsg').hidden=true;renderQuick();renderPlate();
+});
+$('plateList').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  const li=b.closest('li'),p=plate.find(x=>x.id===li.dataset.id);if(!p)return;
+  p.qty=Math.round((p.qty+(b.classList.contains('inc')?.5:-.5))*100)/100;
+  if(p.qty<=0){plate=plate.filter(x=>x!==p);renderPlate()}else{li.querySelector('input').value=num(p.qty);renderPlateSum()}
+  renderQuick();
+});
+$('plateList').addEventListener('input',ev=>{
+  const li=ev.target.closest('li'),p=li&&plate.find(x=>x.id===li.dataset.id);if(!p)return;
+  const v=parseFloat(ev.target.value);p.qty=isNaN(v)||v<0?0:v;renderPlateSum();renderQuick();
+});
+$('logBtn').addEventListener('click',()=>{
+  const rows=plateRows().filter(x=>x.p.qty>0);if(!rows.length)return;
+  const t0=Date.now();plate=[];
+  change(rows.map(({p,f},i)=>({t:'entry+',row:{id:uuid(),day,name:f.name,servings:p.qty,cal:r1(f.cal*p.qty),protein:r1(f.protein*p.qty),fiber:r1(f.fiber*p.qty),sodium:r1(f.sodium*p.qty),food_id:f.id,logged_at:new Date(t0+i).toISOString()}})));
+  const t=totals(day);
+  plateMsg(`Logged ${plural(rows.length,'item')}. ${day===today()?'Today':shortDay(day)}: ${fmt(t.cal)} of ${fmt(goals.cal)} cal, ${fmt(t.protein)} of ${fmt(goals.protein)} g protein.`);
+});
+$('plateClear').addEventListener('click',()=>{plate=[];renderQuick();renderPlate()});
+$('editBtn').addEventListener('click',()=>{editing=!editing;renderQuick()});
 
+/* ---------------------------------------------------------------- edit a food */
+let editId=null;
+const nextSort=()=>foods.reduce((m,f)=>Math.max(m,f.sort||0),-1)+1;
+const fdMsg=t=>{$('fdMsg').hidden=!t;$('fdMsg').textContent=t};
+function openFood(f){
+  editId=f?f.id:null;
+  $('fdTitle').textContent=f?'Edit '+f.name:'New quick food';
+  $('fd-name').value=f?f.name:'';$('fd-serving').value=f?f.serving:'';$('fd-category').value=f?f.category:'Other';
+  N.forEach(x=>$('fd-'+x.k).value=f?num(f[x.k]):'');
+  const d=$('fdDelete');d.hidden=!f;delete d.dataset.armed;d.textContent='Delete';fdMsg('');
+  $('cats').innerHTML=[...new Set(foods.map(x=>x.category))].map(c=>`<option value="${esc(c)}">`).join('');
+  $('foodDlg').showModal();
+}
+$('foodForm').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const name=$('fd-name').value.trim().slice(0,80);
+  if(!name)return fdMsg('Give it a name.');
+  if(foods.some(f=>f.id!==editId&&f.name.toLowerCase()===name.toLowerCase()))return fdMsg(`You already have a food called ${name}.`);
+  const old=foods.find(f=>f.id===editId);
+  const row={id:editId||uuid(),name,serving:$('fd-serving').value.trim().slice(0,60)||'1 serving',category:$('fd-category').value.trim().slice(0,40)||'Other',sort:old?old.sort:nextSort()};
+  N.forEach(x=>{const v=parseFloat($('fd-'+x.k).value);row[x.k]=isNaN(v)||v<0?0:v});
+  change({t:'food+',row});$('foodDlg').close();
+});
+$('fdCancel').addEventListener('click',()=>$('foodDlg').close());
+$('fdDelete').addEventListener('click',()=>{
+  const b=$('fdDelete');
+  if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to delete';return}
+  plate=plate.filter(p=>p.id!==editId);change({t:'food-',id:editId});$('foodDlg').close();
+});
+
+/* ---------------------------------------------------------------- type it in */
+const FF=['name','cal','protein','fiber','sodium'];
+function clearForm(){FF.forEach(k=>$('f-'+k).value='');$('f-servings').value=1;$('f-save').checked=false}
+$('addForm').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const msg=$('formMsg'),say=t=>{msg.hidden=!t;msg.textContent=t};
+  const sv=parseFloat($('f-servings').value),m=isNaN(sv)||sv<=0?1:sv,name=$('f-name').value.trim().slice(0,80),per={};let any=false;
+  N.forEach(x=>{const v=parseFloat($('f-'+x.k).value);per[x.k]=isNaN(v)||v<0?0:v;if(!isNaN(v))any=true});
+  if(!any)return say('Enter at least one amount.');
+  const ops=[];let food_id=null;
+  if($('f-save').checked){
+    if(!name)return say('Give it a name to save it to Quick add.');
+    if(foods.some(f=>f.name.toLowerCase()===name.toLowerCase()))return say(`Quick add already has ${name}.`);
+    food_id=uuid();ops.push({t:'food+',row:{id:food_id,name,serving:'1 serving',category:'Other',sort:nextSort(),...per}});
+  }
+  ops.push({t:'entry+',row:{id:uuid(),day,name,servings:m,cal:r1(per.cal*m),protein:r1(per.protein*m),fiber:r1(per.fiber*m),sodium:r1(per.sodium*m),food_id,logged_at:new Date().toISOString()}});
+  change(ops);say(food_id?`Logged, and added ${name} to Quick add.`:'');clearForm();$('f-cal').focus();
+});
+$('clearBtn').addEventListener('click',clearForm);
+
+/* ---------------------------------------------------------------- history */
+function days(n){const out=[];const b=new Date();for(let i=n-1;i>=0;i--)out.push(ymd(new Date(b.getFullYear(),b.getMonth(),b.getDate()-i)));return out}
 function renderTabs(){$('tabs').innerHTML=N.map(x=>`<button type="button" data-m="${x.k}" aria-pressed="${x.k===metric}">${x.name}</button>`).join('')}
-
 let draw=()=>{};
 function renderChart(){
   const s=$('chart'),x=N.find(n=>n.k===metric),ds=days(14),vals=ds.map(d=>totals(d)[metric]),g=goals[metric]||0;
@@ -208,60 +680,52 @@ function renderChart(){
   $('histTitle').textContent=x.name+', last 14 days';
 }
 function niceStep(r){const p=10**Math.floor(Math.log10(r||1)),f=r/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
-const ro=new ResizeObserver(()=>draw());ro.observe($('chart'));
-
+new ResizeObserver(()=>draw()).observe($('chart'));
 function renderTable(){
-  const set=[...new Set(entries.map(e=>e.date))].sort().reverse().slice(0,60);
-  $('tbody').innerHTML=set.length?set.map(d=>{const t=totals(d);return `<tr class="pick" data-d="${esc(d)}"><td>${parse(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</td>${N.map(x=>`<td class="${state(x,t[x.k])}">${fmt(t[x.k])}${x.u&&x.k!=='sodium'?' '+x.u:''}</td>`).join('')}</tr>`}).join(''):'<tr><td colspan="5" class="empty">Your history fills in as you log days.</td></tr>';
+  const set=[...new Set(entries.map(e=>e.day))].sort().reverse().slice(0,60);
+  $('tbody').innerHTML=set.length?set.map(d=>{const t=totals(d);return `<tr class="pick" data-d="${esc(d)}"><td>${shortDay(d)}</td>${N.map(x=>`<td class="${state(x,t[x.k])}">${fmt(t[x.k])}${x.u&&x.k!=='sodium'?' '+x.u:''}</td>`).join('')}</tr>`}).join(''):'<tr><td colspan="5" class="empty">Your history fills in as you log days.</td></tr>';
 }
-function renderGoals(){N.forEach(x=>$('g-'+x.k).value=goals[x.k])}
-function renderAll(){renderLabel();renderChart();renderTable()}
+function renderGoals(){if($('goalForm').contains(document.activeElement))return;N.forEach(x=>$('g-'+x.k).value=goals[x.k])}
+function renderAll(){renderLabel();renderQuick();renderPlate();renderChart();renderTable();renderGoals();renderSync()}
 
-// storage (localStorage on this device)
-async function addEntry(e){e.id='l'+Date.now()+Math.random().toString(36).slice(2,6);entries.push(e);lsSet('intake-entries',entries);renderAll()}
-async function removeEntry(id){entries=entries.filter(e=>e.id!==id);lsSet('intake-entries',entries);renderAll()}
-async function saveGoals(g){goals=g;renderGoals();renderAll();lsSet('intake-goals',g)}
-
-$('addForm').addEventListener('submit',async ev=>{ev.preventDefault();
-  const sv=parseFloat($('f-servings').value);const m=isNaN(sv)||sv<=0?1:sv;const e={date:day,name:$('f-name').value.trim().slice(0,80),at:Date.now()};let any=false;
-  N.forEach(x=>{const v=parseFloat($('f-'+x.k).value);e[x.k]=isNaN(v)?0:Math.round(v*m*10)/10;if(!isNaN(v))any=true});
-  const msg=$('formMsg');if(!any){msg.hidden=false;msg.textContent='Enter at least one amount.';return}msg.hidden=true;
-  try{await addEntry(e);['name','cal','protein','fiber','sodium'].forEach(k=>$('f-'+k).value='');$('f-servings').value=1;$('f-cal').focus()}
-  catch(err){msg.hidden=false;msg.textContent='Could not save that. Try again.'}
-});
-$('clearBtn').addEventListener('click',()=>{['name','cal','protein','fiber','sodium'].forEach(k=>$('f-'+k).value='');$('f-servings').value=1});
+/* ---------------------------------------------------------------- events */
+function setDay(d){day=d;followToday=d===today();$('day').value=d;renderLabel();renderPlateSum()}
+// Opened from the home screen the next morning: move along to the new day.
+function rollDay(){if(followToday&&day!==today()){day=today();$('day').value=day;renderAll()}}
 $('items').addEventListener('click',ev=>{const b=ev.target.closest('.x');if(!b)return;
-  if(b.dataset.armed){removeEntry(b.dataset.id).catch(()=>{});}else{b.dataset.armed=1;b.textContent='Tap again';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Remove'}},2500)}});
-$('day').addEventListener('change',()=>{if($('day').value){day=$('day').value;renderLabel()}});
+  if(b.dataset.armed)change({t:'entry-',id:b.dataset.id});
+  else{b.dataset.armed=1;b.textContent='Tap again';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Remove'}},2500)}});
+$('day').addEventListener('change',()=>{if($('day').value)setDay($('day').value)});
 $('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;metric=b.dataset.m;renderTabs();renderChart()});
-$('tbody').addEventListener('click',ev=>{const r=ev.target.closest('tr.pick');if(!r)return;day=r.dataset.d;$('day').value=day;renderLabel();window.scrollTo({top:0,behavior:'smooth'})});
-$('goalForm').addEventListener('submit',ev=>{ev.preventDefault();const g={};N.forEach(x=>{const v=parseFloat($('g-'+x.k).value);g[x.k]=isNaN(v)||v<0?DEF[x.k]:v});saveGoals(g).catch(()=>{})});
+$('tbody').addEventListener('click',ev=>{const r=ev.target.closest('tr.pick');if(!r)return;setDay(r.dataset.d);window.scrollTo({top:0,behavior:'smooth'})});
+$('goalForm').addEventListener('submit',ev=>{ev.preventDefault();const g={};N.forEach(x=>{const v=parseFloat($('g-'+x.k).value);g[x.k]=isNaN(v)||v<0?DEF[x.k]:v});document.activeElement.blur();change({t:'goals',row:g})});
+$('signin').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const email=$('si-email').value.trim(),pw=$('si-pass').value,m=$('siMsg'),btn=$('siBtn');
+  m.hidden=false;
+  if(!email||!pw){m.textContent='Enter your email and password.';return}
+  btn.disabled=true;m.textContent='Signing in…';
+  try{await signIn(email,pw);$('si-pass').value='';m.hidden=true}
+  catch(err){m.textContent=explain(err)}
+  finally{btn.disabled=false}
+});
+$('signOutBtn').addEventListener('click',signOut);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;rollDay();if(session&&Date.now()-lastPull>20000)syncNow().catch(()=>{})});
+window.addEventListener('online',()=>{if(session)syncNow().catch(()=>{})});
 
-entries=lsGet('intake-entries')||[];
-{const g=lsGet('intake-goals');if(g)goals={...DEF,...g}}
-renderTabs();renderGoals();renderAll();
-$('status').textContent='Saved on this device.';
-
-// backup
 const bmsg=t=>{$('backupMsg').hidden=false;$('backupMsg').textContent=t};
 $('exportBtn').addEventListener('click',()=>{
-  const blob=new Blob([JSON.stringify({app:'daily-intake',version:1,exported:new Date().toISOString(),goals,entries},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'daily-intake',version:2,exported:new Date().toISOString(),goals,foods,entries},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='intake-backup-'+ymd(new Date())+'.json';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   bmsg('Backup exported ('+entries.length+(entries.length===1?' entry':' entries')+').');
 });
-$('importFile').addEventListener('change',async ev=>{
-  const f=ev.target.files[0];ev.target.value='';if(!f)return;
-  try{const d=JSON.parse(await f.text());
-    if(!d||!Array.isArray(d.entries))throw new Error('bad');
-    entries=d.entries.filter(e=>e&&typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e=>({id:String(e.id||('l'+Math.random().toString(36).slice(2))),date:e.date,name:String(e.name||'').slice(0,80),at:Number(e.at)||0,cal:Number(e.cal)||0,protein:Number(e.protein)||0,fiber:Number(e.fiber)||0,sodium:Number(e.sodium)||0}));
-    if(d.goals)goals={...DEF,...d.goals};
-    lsSet('intake-entries',entries);lsSet('intake-goals',goals);renderGoals();renderAll();
-    bmsg('Imported '+entries.length+(entries.length===1?' entry.':' entries.'));
-  }catch(e){bmsg("That file isn't a backup from this app.")}
-});
 
-// offline support
+/* ---------------------------------------------------------------- start */
+$('day').value=day;
+moveLegacyEntries();rebuild();renderTabs();renderAll();
+if(session)syncNow().catch(()=>{});
+
 if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 }
 </script>
